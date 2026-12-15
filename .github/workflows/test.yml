@@ -1,0 +1,52 @@
+# Unit tests against moto's in-process S3 (Object Lock included), then an
+# image build without push and a smoke run of the entrypoint. Never touches a
+# real bucket.
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+
+      - name: Install age and the Python packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends age
+          pip install -r requirements-dev.txt
+
+      - name: Unit tests
+        run: python -B -m unittest discover -s tests -v
+
+      - name: Build the image (no push)
+        run: docker build -t db-backup:test .
+
+      - name: Smoke run
+        run: |
+          docker run --rm db-backup:test --help
+          docker run --rm --entrypoint age db-backup:test --version
+
+      # The image's age encrypts, the runner's age decrypts: a throwaway key,
+      # the same direction as a restore.
+      - name: age interop
+        run: |
+          age-keygen -o key.txt 2>/dev/null
+          printf 'interop' | docker run --rm -i --entrypoint age db-backup:test -r "$(age-keygen -y key.txt)" |
+            age -d -i key.txt | grep -qx interop
+          rm key.txt
