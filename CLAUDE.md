@@ -58,5 +58,6 @@ db-backup/
 ├── .claude/settings.json
 ├── Brewfile
 ├── LICENSE                   # MIT
+├── SECURITY.md               # private vulnerability reporting
 └── README.md
 ```
