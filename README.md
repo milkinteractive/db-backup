@@ -1,5 +1,10 @@
 # db-backup
 
+[![test](https://github.com/milkinteractive/db-backup/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/milkinteractive/db-backup/actions/workflows/test.yml)
+[![release](https://img.shields.io/github/v/release/milkinteractive/db-backup)](https://github.com/milkinteractive/db-backup/releases/latest)
+[![image](https://img.shields.io/badge/image-ghcr.io%2Fmilkinteractive%2Fdb--backup-blue?logo=docker&logoColor=white)](https://github.com/milkinteractive/db-backup/pkgs/container/db-backup)
+[![license](https://img.shields.io/github/license/milkinteractive/db-backup)](LICENSE)
+
 Encrypts, uploads and verifies backups in an S3 bucket with Object Lock
 (COMPLIANCE mode). It is built for Kubernetes CronJobs: the database's own
 image writes the dump in an init container, and db-backup encrypts it with
